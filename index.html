@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador Cósmico: Operaciones Avanzadas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@700&display=swap');
+
+        :root {
+            --primary-color: #0c0f1a;
+            --secondary-color: #1a2238;
+            --accent-color: #00ffff; /* Cyan */
+            --highlight-color: #f4d35e; /* Gold */
+            --text-color: #f0f8ff;
+            --success-color: #50fa7b;
+            --error-color: #ff5555;
+        }
+
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--secondary-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-color);
+            font-size: 2.5rem; /* Ajustado para título largo */
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 15px var(--accent-color);
+        }
+        
+        #info-display {
+            display: flex;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--highlight-color);
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid #1a2238;
+            background-color: var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        #mision-nombre {
+            color: var(--text-color);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            height: 30px;
+        }
+
+        #problema {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--primary-color);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            font-size: 1.8rem;
+            color: var(--highlight-color);
+        }
+
+        input[type="text"] {
+            background-color: var(--primary-color);
+            border: 2px solid var(--accent-color);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            border-radius: 4px;
+            width: 120px;
+            padding: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 0.5rem;
+        }
+
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        #siguiente-btn {
+            display: none;
+            background-color: var(--success-color);
+        }
+        #reiniciar-btn { display: none; }
+        
+        #feedback {
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            height: 30px;
+            font-weight: bold;
+        }
+
+        .feedback-correct { color: var(--success-color); }
+        .feedback-incorrect { color: var(--error-color); }
+        
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #1a2238;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 20px;
+            background: linear-gradient(90deg, #00ffff, #f4d35e);
+            border-radius: 5px;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Explorador Cósmico: Operaciones Avanzadas</h1>
+
+        <div id="info-display">
+            <span id="score">Calificación: 0 / 10</span>
+        </div>
+        
+        <div class="progress-bar-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <h3 id="mision-nombre"></h3>
+        <div id="problema"></div>
+        
+        <div id="input-area"></div>
+        
+        <div class="controls">
+            <button id="verificar-btn">Calcular</button>
+            <button id="siguiente-btn">Siguiente Misión</button>
+            <button id="reiniciar-btn">Nueva Simulación</button>
+        </div>
+        <div id="feedback"></div>
+    </div>
+
+    <script>
+        // Función para verificar si un número es entero
+        const isInt = (n) => n % 1 === 0;
+
+        // Función para formatear el coeficiente
+        const formatCoeff = (c) => isInt(c) ? c : c.toFixed(1);
+
+        const misiones = [
+            {
+                nombre: "Misión 1: Multiplicación (con ajuste)",
+                generator: () => {
+                    const c1 = 5, e1 = 3;
+                    const c2 = 8, e2 = 4;
+                    const resCoeff = 4;
+                    const resExp = 8;
+                    return {
+                        problema: `Calcula: (${c1} x 10^${e1}) * (${c2} x 10^${e2})`,
+                        inputHTML: `<div class="input-group"><input type="text" id="coeff" placeholder="coef."> x 10^<input type="text" id="exp" placeholder="exp."></div>`,
+                        verificar: () => {
+                            const userCoeff = parseFloat(document.getElementById('coeff').value);
+                            const userExp = parseInt(document.getElementById('exp').value);
+                            return userCoeff === resCoeff && userExp === resExp;
+                        }
+                    };
+                }
+            },
+            {
+                nombre: "Misión 2: Suma (mismo exponente)",
+                generator: () => {
+                    const c1 = 4.2, e1 = 6;
+                    const c2 = 3.5, e2 = 6;
+                    const resCoeff = 7.7;
+                    const resExp = 6;
+                    return {
+                        problema: `Calcula: (${c1} x 10^${e1}) + (${c2} x 10^${e2})`,
+                        inputHTML: `<div class="input-group"><input type="text" id="coeff" placeholder="coef."> x 10^<input type="text" id="exp" placeholder="exp."></div>`,
+                        verificar: () => {
+                            const userCoeff = parseFloat(document.getElementById('coeff').value);
+                            const userExp = parseInt(document.getElementById('exp').value);
+                            return userCoeff === resCoeff && userExp === resExp;
+                        }
+                    };
+                }
+            },
+            {
+                nombre: "Misión 3: Resta (con ajuste)",
+                generator: () => {
+                    const c1 = 5, e1 = 7;
+                    const c2 = 3, e2 = 6;
+                    // (5 x 10^7) - (0.3 x 10^7)
+                    const resCoeff = 4.7;
+                    const resExp = 7;
+                    return {
+                        problema: `Calcula: (${c1} x 10^${e1}) - (${c2} x 10^${e2})`,
+                        inputHTML: `<div class="input-group"><input type="text" id="coeff" placeholder="coef."> x 10^<input type="text" id="exp" placeholder="exp."></div>`,
+                        verificar: () => {
+                            const userCoeff = parseFloat(document.getElementById('coeff').value);
+                            const userExp = parseInt(document.getElementById('exp').value);
+                            return userCoeff === resCoeff && userExp === resExp;
+                        }
+                    };
+                }
+            },
+            {
+                nombre: "Misión 4: División y Suma",
+                generator: () => {
+                    // ((8 x 10^10) / (2 x 10^4)) + (3 x 10^6)
+                    // (4 x 10^6) + (3 x 10^6)
+                    const resCoeff = 7;
+                    const resExp = 6;
+                    return {
+                        problema: `Calcula: ((8 x 10^10) / (2 x 10^4)) + (3 x 10^6)`,
+                        inputHTML: `<div class="input-group"><input type="text" id="coeff" placeholder="coef."> x 10^<input type="text" id="exp" placeholder="exp."></div>`,
+                        verificar: () => {
+                            const userCoeff = parseFloat(document.getElementById('coeff').value);
+                            const userExp = parseInt(document.getElementById('exp').value);
+                            return userCoeff === resCoeff && userExp === resExp;
+                        }
+                    };
+                }
+            },
+             {
+                nombre: "Misión 5: Multiplicación y Resta",
+                generator: () => {
+                    // (7 x 10^4) - ((2 x 10^2) * (3 x 10^2))
+                    // (7 x 10^4) - (6 x 10^4)
+                    const resCoeff = 1;
+                    const resExp = 4;
+                    return {
+                        problema: `Calcula: (7 x 10^4) - ((2 x 10^2) * (3 x 10^2))`,
+                        inputHTML: `<div class="input-group"><input type="text" id="coeff" placeholder="coef."> x 10^<input type="text" id="exp" placeholder="exp."></div>`,
+                        verificar: () => {
+                             const userCoeff = parseFloat(document.getElementById('coeff').value);
+                             const userExp = parseInt(document.getElementById('exp').value);
+                             return userCoeff === resCoeff && userExp === resExp;
+                        }
+                    };
+                }
+            }
+        ];
+
+        let misionActual = 0;
+        let misionData = {};
+        let puntuacion = 0;
+        
+        const misionNombreDisplay = document.getElementById('mision-nombre');
+        const problemaDiv = document.getElementById('problema');
+        const inputArea = document.getElementById('input-area');
+        const feedbackDiv = document.getElementById('feedback');
+        const verificarBtn = document.getElementById('verificar-btn');
+        const siguienteBtn = document.getElementById('siguiente-btn');
+        const reiniciarBtn = document.getElementById('reiniciar-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreDisplay = document.getElementById('score');
+
+        function updateInfoDisplay() {
+            scoreDisplay.textContent = `Calificación: ${puntuacion} / 10`;
+        }
+
+        function updateProgressBar() {
+            const progress = (misionActual / misiones.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function cargarMision(index) {
+            const mision = misiones[index];
+            misionData = mision.generator();
+            
+            misionNombreDisplay.textContent = mision.nombre;
+            problemaDiv.innerHTML = misionData.problema;
+            inputArea.innerHTML = misionData.inputHTML;
+            
+            feedbackDiv.textContent = 'Ingresa el coeficiente y el exponente final.';
+            feedbackDiv.className = '';
+            
+            verificarBtn.style.display = 'inline-block';
+            verificarBtn.disabled = false;
+            siguienteBtn.style.display = 'none';
+            reiniciarBtn.style.display = 'none';
+
+            updateProgressBar();
+            updateInfoDisplay();
+        }
+        
+        function verificarRespuesta() {
+            const esCorrecto = misionData.verificar();
+            
+            if (esCorrecto) {
+                puntuacion += 2;
+                feedbackDiv.textContent = '¡Cálculo Cósmico Correcto!';
+                feedbackDiv.className = 'feedback-correct';
+            } else {
+                feedbackDiv.textContent = '¡Anomalía detectada! Revisa tus cálculos.';
+                feedbackDiv.className = 'feedback-incorrect';
+            }
+            
+            verificarBtn.disabled = true;
+            inputArea.querySelectorAll('input').forEach(el => el.disabled = true);
+            
+            if (misionActual < misiones.length - 1) {
+                siguienteBtn.style.display = 'inline-block';
+            } else {
+                setTimeout(() => {
+                    misionNombreDisplay.textContent = "¡Todas las misiones completadas!";
+                    problemaDiv.innerHTML = `Calificación Final: ${puntuacion} / 10. ¡Eres un/a experto/a en navegación cósmica!`;
+                    inputArea.innerHTML = '';
+                    verificarBtn.style.display = 'none';
+                    reiniciarBtn.style.display = 'inline-block';
+                    misionActual++;
+                    updateProgressBar();
+                }, 1500);
+            }
+            updateInfoDisplay();
+        }
+        
+        verificarBtn.addEventListener('click', verificarRespuesta);
+
+        inputArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+                verificarBtn.click();
+            }
+        });
+
+        siguienteBtn.addEventListener('click', () => {
+            misionActual++;
+            if (misionActual < misiones.length) {
+                cargarMision(misionActual);
+            }
+        });
+
+        reiniciarBtn.addEventListener('click', () => {
+            misionActual = 0;
+            puntuacion = 0;
+            cargarMision(misionActual);
+        });
+
+        window.onload = () => {
+            cargarMision(misionActual);
+        };
+    </script>
+</body>
+</html>
